@@ -139,6 +139,22 @@ Read these before quoting any number:
   generalisation is untested.
 - **Rare classes:** caravan, trailer and train have 7 to 13 validation boxes, so their AP is noise.
 
+## Project website and live demo
+
+`web/` is a static page (HTML, CSS, JavaScript) that explains the project and runs both models in the
+visitor's browser with ONNX Runtime Web, so hosting is free and nothing is uploaded anywhere. Every number
+on it is read from `results/*.json` and `results/results.csv`, never typed by hand.
+
+```bash
+python scripts/export_onnx.py --baseline yolo11n.pt   # build/onnx/*.onnx, checked against PyTorch
+python scripts/build_site.py                          # build/site/
+hf upload <user>/<space> build/site . --repo-type space
+```
+
+Details: [docs/DEPLOY_HF_SPACE.md](docs/DEPLOY_HF_SPACE.md). A local Streamlit version is in `demo/app.py`
+(`streamlit run demo/app.py`). The browser demo uses a fixed 640x640 ONNX input, so a picture can differ
+from PyTorch by about one detection; this is stated on the page.
+
 ## Reading the code
 
 [docs/CODE_WALKTHROUGH.md](docs/CODE_WALKTHROUGH.md) explains every script and module, the design decisions
@@ -151,6 +167,7 @@ behind them, and likely questions about the code. Project status: [docs/PROJECT_
 | `configs/` | dataset and class-mapping configuration |
 | `src/` | library code: preprocessing, data config, visualisation |
 | `scripts/` | command-line entry points |
+| `web/`, `demo/` | project website with in-browser demo, local Streamlit demo, demo sample images |
 | `notebooks/` | dataset exploration and the Colab training notebook |
 | `results/` | generated outputs: EDA, evaluations, plots, qualitative images |
 | `docs/`, `report/` | write-ups; the submission report is `report/P07_Report_ELCVIA.docx`, with a PDF copy |
