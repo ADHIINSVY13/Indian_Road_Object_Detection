@@ -1,0 +1,111 @@
+[
+  {
+    "file": "highquality_16k__HYD-2018-06-11_13-14-41__0005571.jpg",
+    "why_chosen": "autorickshaw",
+    "boxes": 32,
+    "classes": [
+      "autorickshaw",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "person",
+      "rider",
+      "vehicle fallback"
+    ]
+  },
+  {
+    "file": "highquality_16k__HYD-2018-08-24_13-12-50__0001878.jpg",
+    "why_chosen": "autorickshaw",
+    "boxes": 23,
+    "classes": [
+      "autorickshaw",
+      "bus",
+      "car",
+      "motorcycle",
+      "rider"
+    ]
+  },
+  {
+    "file": "highquality_16k__15-07-18-upload__2018-03-14_10-35-38-218605_leftImg8bit.jpg",
+    "why_chosen": "autorickshaw",
+    "boxes": 16,
+    "classes": [
+      "autorickshaw",
+      "bus",
+      "car",
+      "person",
+      "truck"
+    ]
+  },
+  {
+    "file": "highquality_16k__HYD-2018-08-24_13-22-50__0007130.jpg",
+    "why_chosen": "autorickshaw",
+    "boxes": 29,
+    "classes": [
+      "autorickshaw",
+      "car",
+      "motorcycle",
+      "person",
+      "rider",
+      "truck"
+    ]
+  },
+  {
+    "file": "highquality_16k__BLR-2018-05-03_14-05-29_rearNear_right__0007626.jpg",
+    "why_chosen": "animal",
+    "boxes": 26,
+    "classes": [
+      "animal",
+      "autorickshaw",
+      "bus",
+      "car",
+      "motorcycle",
+      "rider",
+      "traffic light",
+      "truck"
+    ]
+  },
+  {
+    "file": "highquality_16k__BLR-2018-06-19-06-21-44_part_5__0000339.jpg",
+    "why_chosen": "truck",
+    "boxes": 22,
+    "classes": [
+      "autorickshaw",
+      "bus",
+      "car",
+      "motorcycle",
+      "person",
+      "rider",
+      "traffic sign",
+      "truck"
+    ]
+  },
+  {
+    "file": "highquality_16k__BLR-2018-06-20-05-53-14_part_8__0000276.jpg",
+    "why_chosen": "most crowded",
+    "boxes": 125,
+    "classes": [
+      "autorickshaw",
+      "bus",
+      "car",
+      "motorcycle",
+      "person",
+      "rider",
+      "traffic sign",
+      "truck",
+      "vehicle fallback"
+    ]
+  },
+  {
+    "file": "frontNear__BLR-2018-05-08_09-58-25_frontNear__0002400.jpg",
+    "why_chosen": "random",
+    "boxes": 9,
+    "classes": [
+      "bus",
+      "car",
+      "motorcycle",
+      "rider",
+      "vehicle fallback"
+    ]
+  }
+]
