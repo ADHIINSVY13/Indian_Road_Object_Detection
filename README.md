@@ -8,7 +8,7 @@ region-specific fine-tuning helps on India-specific classes compared with common
 one architecture and are scored on the identical labelled validation split with identical metrics; only
 the weights differ.
 
-##Live demo and project page (both models run in your browser, nothing to install):
+## Live demo and project page (both models run in your browser, nothing to install):
 https://gauravrathore96-indian-road-detection.static.hf.space
 
 ## Contributors
