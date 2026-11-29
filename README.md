@@ -52,6 +52,9 @@ N/A means the baseline has no output class for it. It is reported as N/A, never 
 4. **Evaluation.** Both models are scored at 640 px, confidence 0.001, NMS IoU 0.7. For the baseline the
    ground truth is translated into COCO ids, and only for the direct matches.
 
+**Live demo and project page** (both models run in your browser, nothing to install):
+https://gauravrathore96-indian-road-detection.static.hf.space
+
 ## Setup
 
 ```bash

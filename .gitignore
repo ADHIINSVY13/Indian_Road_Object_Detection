@@ -27,6 +27,9 @@ runs/
 *.onnx
 !models/best.pt
 
+# Generated Hugging Face Space folder (scripts/build_space.py); rebuilt on demand
+build/
+
 # Secrets
 .env
 *.key

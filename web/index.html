@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indian Road Object Detection</title>
+<meta name="description" content="A COCO-pretrained YOLO11n versus the same model fine-tuned on the India Driving Dataset. Try both models live in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Can a model trained on Western roads read an Indian road?">
+<meta property="og:description" content="COCO YOLO11n vs the same model fine-tuned on Indian roads (IDD). Live demo in the browser, results and code.">
+<meta property="og:image" content="{{BASE_URL}}/assets/og.jpg">
+<meta property="og:url" content="{{BASE_URL}}/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%A6%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top">Indian road detection</a>
+    <nav aria-label="Sections">
+      <a href="#demo">Live demo</a>
+      <a href="#approach">Approach</a>
+      <a href="#results">Results</a>
+      <a href="#limits">Limits</a>
+    </nav>
+    <a class="btn btn-small" href="{{GITHUB_URL}}" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============ HERO ============ -->
+<section class="hero wrap">
+  <p class="eyebrow">Computer vision project &middot; YOLO11 &middot; India Driving Dataset</p>
+  <h1>Can a model trained on Western roads read an Indian road?</h1>
+  <p class="lead">
+    We took a YOLO11n object detector trained on everyday Western photos (COCO) and fine-tuned it on
+    <strong data-fill="dataset.train_images">…</strong> images of Indian roads. Then we scored both versions on
+    <strong data-fill="dataset.val_images">…</strong> images neither had trained on.
+    Try them yourself below, running live in your browser.
+  </p>
+  <div class="cta">
+    <a class="btn btn-primary" href="#demo">Try the live demo</a>
+    <a class="btn" href="{{GITHUB_URL}}" target="_blank" rel="noopener">Code and report on GitHub</a>
+    <!--LINKEDIN-->
+  </div>
+
+  <div class="stats" aria-label="Headline results">
+    <div class="stat">
+      <div class="stat-num"><span data-fill="headline.base_mean" data-fmt="3">…</span> <span class="arrow">&rarr;</span> <span class="accent" data-fill="headline.fine_mean" data-fmt="3">…</span></div>
+      <div class="stat-label">Mean AP50-95 on the <span data-fill="headline.n_classes">…</span> common classes the stock model can name. Higher is better.</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num"><span class="accent" data-fill="headline.rickshaw" data-fmt="3">…</span></div>
+      <div class="stat-label">AP50-95 for the <strong>autorickshaw</strong>, a class COCO has no name for.</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num"><span class="accent" data-fill="headline.no_coco_share" data-fmt="pct">…</span></div>
+      <div class="stat-label">of the validation boxes belong to classes with no direct COCO match.</div>
+    </div>
+  </div>
+</section>
+
+<noscript><div class="wrap"><p class="notice">This page needs JavaScript for the live demo and the charts. The code and report are on GitHub.</p></div></noscript>
+
+<!-- ============ DEMO ============ -->
+<section id="demo" class="wrap section">
+  <h2>Live demo: same picture, two models</h2>
+  <p class="sub">
+    Left: the original COCO model, which has never seen an Indian road and has no <em>autorickshaw</em> class.
+    Right: the same model fine-tuned on IDD. Pick a sample or upload a road photo.
+  </p>
+
+  <div class="controls">
+    <div class="samples" id="samples" role="group" aria-label="Sample images"></div>
+    <div class="control-row">
+      <label class="btn btn-file">
+        Upload a road photo
+        <input id="file" type="file" accept="image/*" hidden>
+      </label>
+      <label class="slider">
+        <span>Confidence threshold <output id="confOut">0.25</output></span>
+        <input id="conf" type="range" min="0.05" max="0.9" step="0.05" value="0.25" aria-label="Confidence threshold">
+      </label>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite">Loading the models (about 21 MB, first visit only)…</p>
+  </div>
+
+  <div class="panels">
+    <figure class="panel">
+      <figcaption>
+        <h3>COCO baseline</h3>
+        <span class="tag tag-base">80 classes &middot; never saw an Indian road</span>
+      </figcaption>
+      <canvas id="cBase" aria-label="Picture with the COCO model's detections"></canvas>
+      <div class="chips" id="chipsBase" aria-live="polite"></div>
+    </figure>
+    <figure class="panel">
+      <figcaption>
+        <h3>Fine-tuned on IDD</h3>
+        <span class="tag tag-fine">15 classes &middot; includes autorickshaw</span>
+      </figcaption>
+      <canvas id="cFine" aria-label="Same picture with the fine-tuned model's detections"></canvas>
+      <div class="chips" id="chipsFine" aria-live="polite"></div>
+    </figure>
+  </div>
+  <p class="fineprint">
+    Both models run entirely in your browser (ONNX Runtime, WebAssembly): a photo you upload is never sent anywhere.
+    Sample pictures are validation images from the India Driving Dataset (IDD), IIIT Hyderabad, which the model never trained on.
+  </p>
+</section>
+
+<!-- ============ APPROACH ============ -->
+<section id="approach" class="wrap section">
+  <h2>Approach</h2>
+  <p class="sub">A controlled comparison: only the training data changes.</p>
+
+  <ol class="steps">
+    <li>
+      <h3>1. Data</h3>
+      <p>The India Driving Dataset: <strong data-fill="dataset.total_images">…</strong> images,
+         <strong data-fill="dataset.total_boxes">…</strong> labelled boxes, 15 classes.
+         Converted from Pascal VOC XML to YOLO format at 640 px and checked by an independent validator
+         (<strong>0</strong> errors).</p>
+    </li>
+    <li>
+      <h3>2. Fair baseline</h3>
+      <p>The stock model can only name classes that exist in COCO, so it is scored only on those. Classes it cannot name
+         are reported as <em>N/A</em>, never as 0, because it did not fail: the class does not exist for it.</p>
+    </li>
+    <li>
+      <h3>3. Fine-tuning</h3>
+      <p>YOLO11n (2.6 M parameters) with a new 15-class head, trained on a Google Colab <span data-fill="training.gpu">…</span> GPU:
+         <strong data-fill="training.epochs">…</strong> epochs in <strong data-fill="training.hours" data-fmt="1">…</strong> hours.</p>
+    </li>
+    <li>
+      <h3>4. Evaluation</h3>
+      <p>The same <span data-fill="dataset.val_images">…</span> validation images and the same metric (AP50-95) for both models,
+         per class and per class group, plus a confusion matrix and a failure-case study.</p>
+    </li>
+  </ol>
+
+  <div class="callout">
+    <h3>A bug we caught</h3>
+    <p>Our first baseline numbers were wrong: per-class AP values were paired with the wrong class ids.
+       We traced it, fixed it, added a regression test and re-ran the baseline before reporting anything.
+       The repository has <strong>14 automated tests</strong>, fixed random seeds, and a record of the hardware and library versions.</p>
+  </div>
+
+  <h3 class="mt">Built with</h3>
+  <ul class="pills">
+    <li>Python</li><li>PyTorch</li><li>Ultralytics YOLO11</li><li>pandas</li><li>matplotlib</li>
+    <li>Pillow</li><li>pytest</li><li>Google Colab (T4 GPU)</li><li>ONNX Runtime Web</li><li>Git</li>
+  </ul>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section id="results" class="wrap section">
+  <h2>Results</h2>
+  <p class="sub" id="resultsSub">AP50-95 per class on the validation images. Higher is better.</p>
+
+  <div class="legend"><span class="sw sw-base"></span> COCO baseline <span class="sw sw-fine"></span> Fine-tuned on IDD</div>
+  <div id="bars" class="bars"></div>
+
+  <ul class="takeaways" id="takeaways"></ul>
+
+  <h3 class="mt">What the training and the errors look like</h3>
+  <div class="gallery">
+    <figure>
+      <img src="assets/training_curve.png" alt="Validation mAP and training loss for each of the 23 epochs" loading="lazy">
+      <figcaption>Validation mAP and training loss per epoch. The curve is still rising slowly when the free GPU quota ended.</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/confusion_matrix_normalized.png" alt="Normalised confusion matrix of the fine-tuned model" loading="lazy">
+      <figcaption>Where the fine-tuned model confuses classes. Each row is a true class.</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/BoxPR_curve.png" alt="Precision-recall curves of the fine-tuned model for every class" loading="lazy">
+      <figcaption>Precision-recall curve for each class.</figcaption>
+    </figure>
+  </div>
+
+  <h3 class="mt">Random pictures vs the worst pictures</h3>
+  <p class="sub" id="failureSub">Each row: ground truth, COCO baseline, fine-tuned.</p>
+  <figure class="wide">
+    <img src="assets/qualitative/random_00.jpg" alt="Ground truth, COCO baseline and fine-tuned detections on a randomly chosen validation image" loading="lazy">
+    <figcaption>A randomly chosen image (fixed seed, nothing hand-picked).</figcaption>
+  </figure>
+  <figure class="wide">
+    <img src="assets/qualitative/failure_00.jpg" alt="Ground truth, COCO baseline and fine-tuned detections on one of the worst-scoring validation images" loading="lazy">
+    <figcaption>One of the worst images, chosen by a rule (lowest recall), not by eye. Tiny, distant objects are missed.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ LIMITS ============ -->
+<section id="limits" class="wrap section">
+  <h2>Honest limits</h2>
+  <ul class="limits">
+    <li><strong>Small run.</strong> A nano model, one training run (one seed), and <span data-fill="training.epochs">…</span> of <span data-fill="training.planned">…</span> planned epochs because the free Colab quota ended.</li>
+    <li><strong>Validation split used twice.</strong> The checkpoint was chosen and scored on the same validation images, because the public IDD release has no test labels. The scores are slightly optimistic.</li>
+    <li><strong>Tiny objects.</strong> <span id="smallObjects"></span></li>
+    <li><strong>Rare classes.</strong> <code>caravan</code>, <code>trailer</code> and <code>train</code> have very few validation boxes, so their scores are not reliable.</li>
+    <li><strong>Browser demo.</strong> The in-browser models are exported to ONNX with a fixed 640&times;640 input, so a picture may show one detection more or fewer than the PyTorch result in the report.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <strong>Team:</strong> Gaurav Rathore, Aryan Saini, Divyanshi Sahu.
+      <div class="fineprint">Images: India Driving Dataset (IDD), IIIT Hyderabad. Models: Ultralytics YOLO11n.</div>
+    </div>
+    <div class="links">
+      <a href="{{GITHUB_URL}}" target="_blank" rel="noopener">GitHub repository</a>
+      <!--LINKEDIN_FOOTER-->
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
